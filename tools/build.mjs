@@ -3,6 +3,8 @@ const dirs=['pressure-lens','lantern-shutter','drift-trim'];
 await rm('dist',{recursive:true,force:true});
 await mkdir('dist');
 for(const file of ['index.html','gallery.css','marrowtide-ui.js','LICENSE','llm.txt','llms.txt','ACCESSIBILITY.md','README.md'])await copyFile(file,'dist/'+file);
+await mkdir('dist/docs');
+await copyFile('docs/ARCHITECTURE.md','dist/docs/ARCHITECTURE.md');
 await writeFile('dist/.nojekyll','');
 const sha=process.env.GITHUB_SHA??null;
 if(sha!==null && !/^[0-9a-f]{40}$/.test(sha))throw new Error('Invalid GITHUB_SHA');
