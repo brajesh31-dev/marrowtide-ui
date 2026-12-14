@@ -1,0 +1,40 @@
+{
+  "name": "@brajesh31-dev/marrowtide-ui",
+  "version": "1.0.0",
+  "description": "Original tactile bioluminescent instrument Web Components",
+  "type": "module",
+  "license": "MIT",
+  "author": "Brajesh Kumar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/marrowtide-ui.git"
+  },
+  "homepage": "https://brajesh31-dev.github.io/marrowtide-ui/",
+  "exports": {
+    ".": "./marrowtide-ui.js",
+    "./pressure-lens": "./pressure-lens/pressure-lens.js",
+    "./lantern-shutter": "./lantern-shutter/lantern-shutter.js",
+    "./drift-trim": "./drift-trim/drift-trim.js"
+  },
+  "sideEffects": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "marrowtide-ui.js",
+    "README.md",
+    "LICENSE",
+    "pressure-lens/pressure-lens.js",
+    "lantern-shutter/lantern-shutter.js",
+    "drift-trim/drift-trim.js"
+  ],
+  "scripts": {
+    "test": "node --test tests/contracts.test.mjs",
+    "build": "node tools/build.mjs",
+    "test:packages": "node tools/verify-packages.mjs",
+    "test:browser": "node tools/browser-test.mjs"
+  }
+}
