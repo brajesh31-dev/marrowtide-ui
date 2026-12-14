@@ -145,7 +145,30 @@ try{
   assert.ok((await run('h.value'))>0,'Mobile touch changes the depth from minimum');
   await cdp('Emulation.setTouchEmulationEnabled',{enabled:false});
 
+  await cdp('Emulation.clearDeviceMetricsOverride');
+  await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
   await isolated('drift-trim','marrow-drift-trim',[tag,'marrow-pressure-lens']);
+  await run(`
+    window.read=()=>['.vane','.far','.near'].map(sel=>getComputedStyle(h.shadowRoot.querySelector(sel)).transform);
+    window.phase=ms=>{
+      read();
+      for(const a of h.shadowRoot.getAnimations()){a.pause();a.currentTime=ms;}
+      return read();
+    };
+  `);
+  const still=await run('read()');
+  await key('End','End',35);
+  const first=await run('phase(60)');
+  assert.notEqual(first[0],still[0]);
+  assert.deepEqual(first.slice(1),still.slice(1),'The vane moves before either kelp layer');
+  const follow=await run('phase(144)');
+  assert.notEqual(follow[1],still[1]);
+  assert.equal(follow[2],still[2],'Near kelp trails the deeper layer');
+  await run('h.shadowRoot.getAnimations().forEach(a=>a.finish())');
+  assert.notEqual((await run('read()'))[2],still[2]);
+  await cdp('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:2,mobile:true});
+  await cdp('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  await run('h.value=0;events.length=0;i.focus()');
   await key('Home','Home',36);
   assert.deepEqual(await run('[h.value,i.getAttribute("aria-valuetext"),events]'),[-45,'45 degrees, port',[[-45,true,true]]]);
   const west=await run('getComputedStyle(h.shadowRoot.querySelector(".vane")).transform');
