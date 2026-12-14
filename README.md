@@ -10,6 +10,7 @@ Operate a bioluminescent research vessel through three dependency-free Web Compo
 
 - [Controls](#controls)
 - [Integration](#integration)
+- [Quickstart](docs/QUICKSTART.md)
 - [Local development](#local-development)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Accessibility](ACCESSIBILITY.md)
