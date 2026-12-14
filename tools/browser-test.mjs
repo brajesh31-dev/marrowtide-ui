@@ -14,7 +14,7 @@ const server=createServer(async(req,res)=>{
     const pathname=new URL(req.url,'http://localhost').pathname;
     const file=resolve(root,'.'+pathname+(pathname.endsWith('/')?'index.html':''));
     if(!file.startsWith(root+sep))return res.writeHead(403).end();
-    const types={html:'text/html',js:'text/javascript',css:'text/css'};
+    const types={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml'};
     const bytes=await readFile(file);
     res.writeHead(200,{'Content-Type':types[file.split('.').at(-1)]||'text/plain'}).end(bytes);
   }catch{if(!res.headersSent)res.writeHead(404);res.end();}
@@ -64,6 +64,7 @@ try{
   await cdp('Runtime.enable');
   await open('/');
   assert.equal(await run('customElements.get("marrow-pressure-lens") && customElements.get("marrow-drift-trim") && !!customElements.get("'+tag+'")'),true);
+  assert.equal(await run('document.querySelector(".station-art img").naturalWidth'),1100);
   await open('/lantern-shutter/');
   assert.equal(await run('!!customElements.get("'+tag+'") && !customElements.get("marrow-pressure-lens")'),true);
   const setup=`
@@ -106,8 +107,58 @@ try{
   assert.deepEqual(await run('read()'),['false','none','none',.19]);
   assert.equal(await run('changes.length'),1,'Property and attribute writes emit no user event');
   assert.equal(await run('document.documentElement.scrollWidth<=innerWidth'),true);
+  const key=async (key,code,keyCode)=>{
+    for(const type of ['rawKeyDown','keyUp']){
+      await cdp('Input.dispatchKeyEvent',{type,key,code,windowsVirtualKeyCode:keyCode});
+    }
+  };
+  const isolated=async (slug,localTag,others)=>{
+    await open('/'+slug+'/');
+    assert.equal(await run('!!customElements.get('+JSON.stringify(localTag)+') && '+others.map(x=>'!customElements.get('+JSON.stringify(x)+')').join(' && ')),true);
+    await run(`
+      window.h=document.querySelector('${localTag}');
+      window.i=h.shadowRoot.querySelector('input');
+      window.events=[];
+      h.addEventListener('marrow-input',e=>events.push([e.detail.value,e.bubbles,e.composed]));
+      i.focus();
+    `);
+    assert.equal(await run('document.documentElement.scrollWidth<=innerWidth'),true);
+  };
+  await isolated('pressure-lens','marrow-pressure-lens',[tag,'marrow-drift-trim']);
+  const bitmap='h.shadowRoot.querySelector("canvas").toDataURL()';
+  const neutral=await run(bitmap);
+  await key('End','End',35);
+  assert.deepEqual(await run('[h.value,i.getAttribute("aria-valuetext"),events]'),[1100,'1100 meters',[[1100,true,true]]]);
+  const deep=await run(bitmap);
+  assert.notEqual(deep,neutral,'Deep water redraws the optics');
+  assert.equal(await run(`new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(${bitmap}))))`),deep,'Reduced-motion optics render without a settling animation');
+  await key('Home','Home',36);
+  assert.equal(await run('h.value'),0);
+  await cdp('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+  const target=await run(`(()=>{
+    i.scrollIntoView({block:'center'});
+    const b=i.getBoundingClientRect();
+    return [b.left+b.width*.74,b.top+b.height*.5];
+  })()`);
+  await cdp('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:target[0],y:target[1]}]});
+  await cdp('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  assert.ok((await run('h.value'))>0,'Mobile touch changes the depth from minimum');
+  await cdp('Emulation.setTouchEmulationEnabled',{enabled:false});
+
+  await isolated('drift-trim','marrow-drift-trim',[tag,'marrow-pressure-lens']);
+  await key('Home','Home',36);
+  assert.deepEqual(await run('[h.value,i.getAttribute("aria-valuetext"),events]'),[-45,'45 degrees, port',[[-45,true,true]]]);
+  const west=await run('getComputedStyle(h.shadowRoot.querySelector(".vane")).transform');
+  await key('End','End',35);
+  assert.equal(await run('h.value'),45);
+  const east=await run('getComputedStyle(h.shadowRoot.querySelector(".vane")).transform');
+  assert.notEqual(west,east);
+  assert.equal(await run('h.shadowRoot.getAnimations().length'),0);
+  await run('h.shadowRoot.querySelector("button").focus()');
+  await key(' ','Space',32);
+  assert.deepEqual(await run('[h.value,i.getAttribute("aria-valuetext"),events]'),[0,'0 degrees, center',[[-45,true,true],[45,true,true],[0,true,true]]]);
   assert.deepEqual(exceptions,[]);
-  console.log('Chromium verified the gallery and isolated shutter; keyboard, staged opening, immediate reduced motion, stable public property/attribute, and narrow mobile layout.');
+  console.log('Chromium verified the gallery art and three isolated components; shutter staging, keyboard events, mobile touch depth, SVG direction, reduced motion, and layout passed.');
 }finally{
   ws?.close();
   if(chrome.exitCode===null)chrome.kill();
