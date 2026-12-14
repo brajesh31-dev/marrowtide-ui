@@ -1,0 +1,3 @@
+# Accessibility
+
+Native labeled ranges provide arrow, Home and End handling; native buttons support Enter and Space. The lantern reports state through `aria-pressed`; range units are set with `aria-valuetext`. Decorative instrument graphics are hidden from assistive technologies. Instrument values do not depend on reading the art or distinguishing hue. Reduced-motion preferences bypass pressure interpolation and all CSS transitions. High-contrast focus rings identify actionable controls. Test target: mobile gallery at 390 px plus desktop keyboard controls. No screen-reader compatibility claim beyond these semantics.
