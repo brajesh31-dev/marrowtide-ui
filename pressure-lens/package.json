@@ -1,0 +1,29 @@
+{
+  "name": "@brajesh31-dev/marrowtide-ui-pressure-lens",
+  "version": "1.0.0",
+  "description": "A flexural glass viewport warps a living colony in response to depth.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Brajesh Kumar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/marrowtide-ui.git",
+    "directory": "pressure-lens"
+  },
+  "homepage": "https://brajesh31-dev.github.io/marrowtide-ui/pressure-lens/",
+  "exports": {
+    ".": "./pressure-lens.js"
+  },
+  "sideEffects": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "pressure-lens.js",
+    "LICENSE",
+    "README.md"
+  ]
+}
