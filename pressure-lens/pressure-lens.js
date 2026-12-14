@@ -1,104 +1,285 @@
 const tag = 'marrow-pressure-lens';
+const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+const mix = (a, b, t) => a + (b - a) * t;
+const smooth = t => t * t * (3 - 2 * t);
+const ramp = (t, a, b) => smooth(clamp((t - a) / (b - a)));
+const TAU = Math.PI * 2;
+const W = 900, H = 454;
+const portrait = [
+  [451, 207, 108, 0], [209, 145, 55, 1], [691, 175, 59, 2],
+  [299, 280, 34, 3], [599, 291, 39, 4], [120, 277, 29, 5], [791, 255, 31, 6]
+];
+
 export class MarrowPressureLens extends HTMLElement {
-  #value = 460; #display = 460; #frame = 0;
-  #ctx; #paint; #meter; #input; #motion;
+  #value = 460;
+  #scene = { glass: 460, water: 460, colony: 460 };
+  #frame = 0;
+  #ctx;
+  #meter;
+  #input;
+  #motion;
+  #caption;
+
   constructor() {
     super();
     const root = this.attachShadow({ mode: 'open' });
     root.innerHTML = `<style>
-    :host{display:block;color:#defbf5;font:14px system-ui,sans-serif}
-    .hull{position:relative;overflow:hidden;border:1px solid #3d6767;border-radius:28px;background:linear-gradient(150deg,#193b3d,#0b1d26 38%,#08141d 80%);box-shadow:0 20px 55px #0009,inset 0 0 0 5px #1d3938,inset 0 0 0 6px #45686a;padding:clamp(16px,4vw,36px)}
-    .hull::after{position:absolute;inset:6px;content:"";pointer-events:none;border-radius:22px;background:repeating-linear-gradient(108deg,transparent,transparent 4px,#cfe9d305 5px,transparent 6px)}
-    .plate{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.5rem;font:700 .8rem ui-monospace,monospace;letter-spacing:.12em;color:#9edbd1}
-    output{font-size:1.3rem;color:#e1fff1;letter-spacing:.04em}
-    .window{position:relative;overflow:hidden;border-radius:50% / 16%;margin:1rem auto;background:#052332;border:2px solid #759794;box-shadow:0 0 0 4px #122b34,0 0 0 5px #456364,inset 0 0 30px #000;max-width:560px}
-    canvas{display:block;width:100%;height:auto;aspect-ratio:2/1}
-    .window:after{position:absolute;inset:0;content:"";background:linear-gradient(146deg,#e4fffb20,transparent 28%,#ffffff0f 29%,transparent 31%);box-shadow:inset 0 0 28px 3px #00131f;pointer-events:none}
-    label{display:block;margin-top:18px;font-weight:650}input{width:100%;height:44px;margin:0;accent-color:#83fce6}input:focus-visible{outline:2px solid #fff;outline-offset:3px}small{display:block;color:#a0bbb9}
-    </style><section class="hull"><div class="plate"><span>MT / 01 · FLEXURAL LENS</span><output aria-hidden="true">460 m</output></div><div class="window"><canvas width="800" height="400" aria-hidden="true"></canvas></div><label for="depth">Water depth</label><input id="depth" type="range" min="0" max="1100" step="1" value="460" aria-valuetext="460 meters"><small>Change depth to flex the glass and reveal the colony behind it.</small></section>`;
-    this.#ctx = root.querySelector('canvas').getContext('2d');
+      :host{display:block;color:#e7f9f2;font:14px/1.5 system-ui,sans-serif}
+      .hull{overflow:hidden;position:relative;border:1px solid #57726b;border-radius:24px;padding:clamp(14px,4vw,34px);background:linear-gradient(148deg,#315252,#182f38 40%,#121e2b 77%);box-shadow:0 20px 70px #010910b5,inset 0 0 0 5px #294546,inset 0 0 0 6px #8390876e}
+      .hull::before{position:absolute;inset:7px;pointer-events:none;border-radius:19px;content:"";background:repeating-linear-gradient(112deg,transparent 0 4px,#c5e3d508 5px,transparent 6px)}
+      .plate{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.3rem .8rem;font:700 .75rem/1.4 ui-monospace,monospace;letter-spacing:.14em;color:#a9dcd3}
+      output{font-size:clamp(1rem,3.8vw,1.55rem);color:#e5fff0;letter-spacing:.03em;white-space:nowrap}
+      .housing{position:relative;margin:15px auto 10px;max-width:720px;border-radius:27% / 19%;padding:7px;background:linear-gradient(154deg,#b6ad85,#5d7b76 18%,#263c42 35%,#698f85 60%,#243a45 82%,#7c9b8d);border:1px solid #bdc7a1aa;box-shadow:0 5px 22px #020b16a0,inset 0 0 0 2px #dae0b16b,inset 0 0 0 4px #1f3742}
+      .screw{position:absolute;display:block;width:clamp(6px,1.7vw,11px);aspect-ratio:1;z-index:1;border:1px solid #45574a;border-radius:50%;background:linear-gradient(135deg,#d2c6a1,#5d6f66);box-shadow:0 1px 2px #081c26}
+      .screw::after{content:"";position:absolute;inset:45% 14% auto;height:1px;background:#274245;transform:rotate(-28deg)}
+      .screw:nth-of-type(1){top:7%;left:9%}.screw:nth-of-type(2){top:7%;right:9%}.screw:nth-of-type(3){bottom:7%;left:9%}.screw:nth-of-type(4){bottom:7%;right:9%}
+      .glazing{isolation:isolate;overflow:hidden;position:relative;border-radius:26% / 16%;background:#061d2b;border:1px solid #0f2f3c}
+      canvas{display:block;width:100%;height:auto}
+      .glazing::after{position:absolute;inset:0;pointer-events:none;content:"";background:linear-gradient(154deg,#b8f1df25,transparent 22%,transparent 29%,#d7f7ec13 29.3%,transparent 30.3%);box-shadow:inset 0 0 13px 4px #254454,inset 0 0 35px 8px #071623fa}
+      .band{display:flex;flex-wrap:wrap;gap:.25em .7em;justify-content:space-between;font:.7rem/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:#acbebe}
+      .zone{color:#b9e1d4}
+      label{display:block;margin-top:15px;font-weight:700}
+      input{display:block;width:100%;height:44px;margin:0;accent-color:#91efdf;cursor:pointer}
+      input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+      small,.scale{color:#c0d4ce}.scale{display:flex;justify-content:space-between;align-items:center;font:.68rem ui-monospace,monospace;letter-spacing:.06em;margin:0 0 8px}
+    </style>
+    <section class="hull"><div class="plate"><span>MT / 01 · FLEXURAL LENS</span><output aria-hidden="true">460 m</output></div>
+    <div class="housing" aria-hidden="true"><i class="screw"></i><i class="screw"></i><i class="screw"></i><i class="screw"></i><div class="glazing"><canvas width="900" height="454"></canvas></div></div>
+    <div class="band" aria-hidden="true"><span>Optical window · Mk II</span><span class="zone">Twilight drift</span></div>
+    <label for="depth">Water depth</label><input id="depth" type="range" min="0" max="1100" step="1" value="460" aria-valuetext="460 meters" aria-describedby="description">
+    <div class="scale" aria-hidden="true"><span>0 m</span><span>550 m</span><span>1,100 m</span></div>
+    <small id="description">Change depth to flex the glass and reveal the colony behind it.</small></section>`;
+    this.#ctx = root.querySelector('canvas').getContext('2d', { alpha: false });
     this.#meter = root.querySelector('output');
     this.#input = root.querySelector('input');
+    this.#caption = root.querySelector('.zone');
     this.#motion = matchMedia('(prefers-reduced-motion: reduce)');
-    this.#paint = () => {
-      this.#display += (this.#value - this.#display) * .15;
-      if (Math.abs(this.#display - this.#value) < .35 || this.#motion.matches) this.#display = this.#value;
-      this.#draw();
-      this.#frame = (this.isConnected && this.#display !== this.#value) ? requestAnimationFrame(this.#paint) : 0;
-    };
     this.#input.addEventListener('input', () => {
       this.value = this.#input.value;
       this.dispatchEvent(new CustomEvent('marrow-input', { detail: { value: this.value }, bubbles: true, composed: true }));
     });
   }
-  connectedCallback() { this.value = this.getAttribute('value') ?? 460; }
-  disconnectedCallback() { cancelAnimationFrame(this.#frame); this.#frame = 0; }
+
+  connectedCallback() {
+    const attr = this.getAttribute('value');
+    if (attr !== null && Number.isFinite(Number(attr))) this.#value = Math.round(clamp(Number(attr), 0, 1100));
+    this.#sync();
+    this.#settle();
+  }
+
+  disconnectedCallback() {
+    cancelAnimationFrame(this.#frame);
+    this.#frame = 0;
+  }
+
   get value() { return this.#value; }
+
   set value(raw) {
     const number = Number(raw);
     if (!Number.isFinite(number)) return;
-    this.#value = Math.min(1100, Math.max(0, Math.round(number)));
+    const next = Math.round(clamp(number, 0, 1100));
+    if (next === this.#value) return;
+    this.#value = next;
+    this.#sync();
+    cancelAnimationFrame(this.#frame);
+    this.#frame = 0;
+    if (!this.isConnected || this.#motion.matches || !this.#ctx) {
+      this.#settle();
+      return;
+    }
+
+    // Sample the material state, not the old logical target: an interrupted drag stays continuous.
+    const from = { ...this.#scene };
+    const bend = clamp((next - from.glass) / 540, -1, 1);
+    const duration = 360 + Math.abs(bend) * 450;
+    const start = performance.now();
+    const render = now => {
+      if (!this.isConnected) return;
+      const t = clamp((now - start) / duration);
+      if (this.#motion.matches || t >= 1) {
+        this.#settle();
+        return;
+      }
+      const elastic = ramp(t, .40, .64) * (1 - ramp(t, .64, .98));
+      const sweep = ramp(t, .12, .5) * (1 - ramp(t, .55, 1));
+      this.#scene = {
+        glass: mix(from.glass, next, ramp(t, 0, .61)) + .075 * 1100 * bend * elastic,
+        water: mix(from.water, next, ramp(t, .10, .80)),
+        colony: mix(from.colony, next, ramp(t, .24, 1))
+      };
+      this.#draw(bend * sweep, elastic);
+      this.#frame = requestAnimationFrame(render);
+    };
+    this.#frame = requestAnimationFrame(render);
+  }
+
+  #sync() {
     this.#input.value = String(this.#value);
     this.#input.setAttribute('aria-valuetext', this.#value + ' meters');
     this.#meter.value = this.#value + ' m';
-    if (!this.#frame) this.#paint();
+    this.#caption.textContent = this.#value < 250 ? 'Shelf light' : this.#value < 745 ? 'Twilight drift' : 'Abyssal bloom';
   }
-  #draw() {
+
+  #settle() {
+    this.#frame = 0;
+    this.#scene = { glass: this.#value, water: this.#value, colony: this.#value };
+    this.#draw(0, 0);
+  }
+
+  #draw(sweep, recoil) {
     const c = this.#ctx;
     if (!c) return;
-    const depth = this.#display / 1100;
-    const cx = 400, cy = 195;
-    const water = c.createRadialGradient(cx, cy, 0, cx, cy, 480);
-    water.addColorStop(0, 'hsl(' + (187 + 43 * depth) + ' 69% ' + (29 - depth * 10) + '%)');
-    water.addColorStop(.52, '#063645'); water.addColorStop(1, '#010a19');
-    c.fillStyle = water; c.fillRect(0, 0, 800, 400);
-    c.lineCap = 'round';
-    const prism = (x,y) => {
+    const glass = this.#scene.glass / 1100, water = clamp(this.#scene.water / 1100), life = clamp(this.#scene.colony / 1100);
+    const cx = 450, cy = 226;
+    const lift = mix(23, 8, water), grad = c.createRadialGradient(cx - 19, cy - 39, 1, cx, cy, 490);
+    const hue = mix(176, 230, water);
+    grad.addColorStop(0, `hsl(${hue} 56% ${lift + 5}%)`);
+    grad.addColorStop(.45, `hsl(${hue + 6} 62% ${lift * .75}%)`);
+    grad.addColorStop(1, '#040b17');
+    c.fillStyle = grad; c.fillRect(0, 0, W, H);
+    c.lineJoin = 'round'; c.lineCap = 'round';
+
+    // Lens mapping: the falloff increases towards the rim. The transient front leads water and animals.
+    const refract = (x, y, plane = 1) => {
       const dx = x - cx, dy = y - cy;
-      const k = 1 + ((dx * dx + dy * dy) / 170000) * (.27 - depth * .64);
-      return [cx + dx * k, cy + dy * k];
+      const d = (dx * dx + dy * dy) / 220000;
+      const k = 1 + d * (.16 - glass * .46) * plane;
+      return [cx + dx * k + sweep * 31 * Math.sin(y / 107) * plane, cy + dy * k + sweep * 17 * Math.cos(x / 153) * plane];
     };
-    for (let band = 0; band < 27; band++) {
+    const trace = (path, color, width = 1) => {
       c.beginPath();
-      for (let x = -30; x <= 830; x += 5) {
-        const y = band * 16 - 7 + Math.sin((x + band * 9) / (64 + band)) * (5 + depth * 29) + Math.cos(x / 32 + band / 3) * 5;
-        const p = prism(x,y); if (x === -30) c.moveTo(...p); else c.lineTo(...p);
+      for (let i = 0; i < path.length; i++) i ? c.lineTo(...path[i]) : c.moveTo(...path[i]);
+      c.strokeStyle = color; c.lineWidth = width; c.stroke();
+    };
+    const ellipse = (x, y, rx, ry, fill) => {
+      c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fillStyle = fill; c.fill();
+    };
+
+    // Broad backscatter and a lower thermocline, before objects are painted over either plane.
+    c.save();
+    c.globalCompositeOperation = 'screen';
+    for (let i = 0; i < 6; i++) {
+      const x = 105 + i * 137 - 62 * water, y = -13 + i * 13;
+      const beam = c.createLinearGradient(x, y, x + 120, 370);
+      beam.addColorStop(0, `hsla(${hue - 8} 77% 62% / ${.115 * (1 - water * .83)})`);
+      beam.addColorStop(1, 'transparent');
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + 39, y); c.lineTo(x + 221, 410); c.lineTo(x + 130, 410); c.closePath();
+      c.fillStyle = beam; c.fill();
+    }
+    c.restore();
+    for (let ridge = 0; ridge < 4; ridge++) {
+      c.beginPath(); c.moveTo(-50, H);
+      for (let x = -50; x <= W + 80; x += 8) {
+        const edge = 323 + ridge * 29 + Math.sin(x / (69 + ridge * 10) + ridge) * (20 + ridge * 2)
+          + 11 * Math.cos(x / 29 + ridge * 1.31) + x * .045;
+        c.lineTo(...refract(x, edge, .36));
       }
-      c.strokeStyle = 'rgba(100,255,220,' + (.055 + (band % 3) * .035) + ')';
-      c.lineWidth = band % 5 === 0 ? 2 : .7; c.stroke();
+      c.lineTo(W + 80, H + 60); c.closePath();
+      c.fillStyle = ['#1c3b4868', '#19323e8a', '#102430a8', '#091824bc'][ridge]; c.fill();
     }
-    for (let n = 0; n < 130; n++) {
-      const x = (n * 1891 % 811), y = (n * n * 17 + n * 19) % 401;
-      const p = prism(x, y);
-      c.fillStyle = n % 11 === 0 ? '#d2fefeb0' : '#5cd3c14a';
-      c.beginPath(); c.arc(...p, .7 + (n % 4) * .38, 0, Math.PI * 2); c.fill();
-    }
-    for (let life = 0; life < 5; life++) {
-      const x = 105 + 152 * life + Math.sin(depth * 2 + life) * 19;
-      const y = 120 + (life * 53 % 145);
-      const [px, py] = prism(x, y);
-      const radius = 24 + (life % 3) * 14 + depth * 13;
-      const halo = c.createRadialGradient(px, py, 2, px, py, radius * 1.6);
-      halo.addColorStop(0, depth > .66 ? '#c686ff87' : '#52fae3bb'); halo.addColorStop(1, '#07fbc900');
-      c.fillStyle = halo; c.fillRect(px - radius * 1.6, py - radius * 1.6, radius * 3.2, radius * 3.2);
-      for (let t = 0; t < 12; t++) {
-        const a = (t - 5.5) * .28;
-        c.beginPath(); c.moveTo(px, py);
-        c.bezierCurveTo(px + Math.sin(a)*radius*.35,py + radius*.25,px + Math.sin(a+depth)*radius*1.15,py + radius*.65,px + Math.sin(a)*radius,py + 1.4*radius);
-        c.strokeStyle = depth > .66 ? '#e8c0ff79' : '#acfff78b'; c.lineWidth = .7 + t % 3 * .27; c.stroke();
+    for (let band = 0; band < 19; band++) {
+      const contour = [];
+      for (let x = -30; x <= W + 35; x += 11) {
+        const y = 36 + band * 23 + (7 + water * 12) * Math.sin((x + band * 29) / (82 + band * 2))
+          + 8 * Math.sin(x / 29 + band / 3);
+        contour.push(refract(x, y, .63));
       }
-      c.beginPath(); c.ellipse(px, py, radius * .55, radius * .26, 0, Math.PI, Math.PI * 2);
-      c.fillStyle = depth > .66 ? '#c979ff5c' : '#57e3c38e'; c.fill();
-      c.strokeStyle = '#d6fffbc2'; c.lineWidth = 1.7; c.stroke();
+      trace(contour, `hsla(${hue - 17} 58% 70% / ${.048 + band % 4 * .022})`, band % 5 === 0 ? 1.4 : .62);
     }
-    c.strokeStyle = '#8db7b467'; c.lineWidth = .9;
-    c.beginPath(); c.arc(cx,cy,134,0,Math.PI*2); c.stroke();
-    c.beginPath(); c.arc(cx,cy,119,0,Math.PI * 2); c.stroke();
-    for (let i = 0; i < 48; i++) {
-      const a = i * Math.PI / 24;
-      c.beginPath(); c.moveTo(cx+Math.cos(a)*139,cy+Math.sin(a)*139); c.lineTo(cx+Math.cos(a)*(i%4===0?152:145),cy+Math.sin(a)*(i%4===0?152:145)); c.stroke();
+    for (let i = 0; i < 151; i++) {
+      const px = i * 1877 % 933 - 14, py = (i * i * 37 + i * 13) % 451;
+      const [x, y] = refract(px + sweep * (i % 6) * 8, py + Math.sin(i) * water * 11, .38 + i % 5 * .17);
+      const r = .49 + i % 7 * .27;
+      ellipse(x, y, r, r * .72, i % 11 === 0 ? '#dfebc8bb' : i % 7 === 0 ? '#c0aeed84' : '#87d8c64b');
     }
-    c.beginPath(); c.arc(cx,cy,134,-Math.PI/2, depth * Math.PI * 2 - Math.PI/2); c.strokeStyle = '#97ffe0'; c.lineWidth = 2.8; c.stroke();
+
+    const planktonHue = mix(164, 279, ramp(life, .32, .91));
+    const renderColony = ([ox, oy, scale, id]) => {
+      const [x, y] = refract(ox + (life - .43) * (id % 2 ? 39 : -42), oy + (life - .43) * (14 + (id % 3) * 28), id === 0 ? .89 : .71);
+      const span = scale * (.85 + life * .15);
+      const glow = c.createRadialGradient(x, y - span * .09, span * .045, x, y, span * 1.14);
+      const color = planktonHue + (id % 3 - 1) * 16;
+      glow.addColorStop(0, `hsla(${color} 90% 67% / ${id ? .15 : .36})`);
+      glow.addColorStop(.5, `hsla(${color} 85% 53% / ${id ? .05 : .12})`);
+      glow.addColorStop(1, 'transparent');
+      ellipse(x, y, span * 1.14, span * 1.12, glow);
+
+      // Fine trailing filaments lag behind the body and open by different amounts.
+      for (let i = 0; i < (id === 0 ? 24 : 10); i++) {
+        const n = id === 0 ? 24 : 10;
+        const u = i / (n - 1), dx = (u - .5) * span * 1.15;
+        const drift = (Math.sin(u * 10 + id + life * 4) * .18 + sweep * .32) * span;
+        const tip = span * (.56 + .7 * Math.sin(u * Math.PI) + (i % 4) * .095);
+        c.beginPath(); c.moveTo(x + dx, y - 1);
+        c.bezierCurveTo(x + dx * .59 - drift, y + span * .32, x + dx * 1.7 + drift, y + tip * .63, x + dx * 1.32 + drift * 1.44, y + tip);
+        c.strokeStyle = `hsla(${color + i % 4 * 4} 82% ${i % 6 === 0 ? 84 : 68}% / ${id ? .29 : .53})`;
+        c.lineWidth = id ? .8 : i % 5 === 0 ? 1.55 : .85; c.stroke();
+        if (id === 0 && i % 2 === 0) ellipse(x + dx * 1.32 + drift * 1.44, y + tip, 1.7, 1.35, '#d4fbe98e');
+      }
+
+      const mantle = c.createLinearGradient(x, y - span * .68, x, y + span * .11);
+      mantle.addColorStop(0, `hsla(${color} 76% 87% / .81)`);
+      mantle.addColorStop(.27, `hsla(${color} 63% 59% / .49)`);
+      mantle.addColorStop(.72, `hsla(${color + 21} 54% 45% / .42)`);
+      mantle.addColorStop(1, `hsla(${color} 79% 70% / .67)`);
+      c.beginPath(); c.moveTo(x - span * .62, y + span * .024);
+      c.bezierCurveTo(x - span * .60, y - span * .5, x - span * .25, y - span * .76, x + span * .06, y - span * .68);
+      c.bezierCurveTo(x + span * .36, y - span * .65, x + span * .52, y - span * .43, x + span * .64, y);
+      c.bezierCurveTo(x + span * .38, y + span * .14, x - span * .32, y + span * .15, x - span * .62, y + span * .024);
+      c.fillStyle = mantle; c.fill();
+      c.strokeStyle = `hsla(${color} 86% 84% / ${id ? .59 : .79})`; c.lineWidth = id ? 1.15 : 1.85; c.stroke();
+      for (let r = 0; r < (id ? 6 : 15); r++) {
+        const offset = (r - (id ? 2.5 : 7)) / (id ? 5 : 14);
+        c.beginPath(); c.moveTo(x + span * .05, y - span * .65);
+        c.quadraticCurveTo(x + offset * span * 1.15, y - span * .34, x + offset * span * 1.19, y + span * .04);
+        c.strokeStyle = `hsla(${color + 12} 71% 82% / ${r % 4 === 0 ? .34 : .18})`; c.lineWidth = .65; c.stroke();
+      }
+      c.beginPath(); c.ellipse(x + span * .013, y + span * .006, span * .62, span * .11, 0, 0, TAU);
+      c.fillStyle = `hsla(${color + 15} 72% 74% / .19)`; c.fill();
+      c.strokeStyle = `hsla(${color - 11} 86% 90% / .72)`; c.lineWidth = id ? .8 : 1.7; c.stroke();
+      for (let i = 0; i < (id ? 7 : 24); i++) {
+        const angle = i / (id ? 7 : 24) * TAU;
+        ellipse(x + Math.cos(angle) * span * .61, y + Math.sin(angle) * span * .11, id ? 1 : 1.75, id ? 1 : 1.26, '#e5f9dfa8');
+      }
+
+      if (id === 0) {
+        // Foreground refraction glint is short-lived and follows the recoil, never the initial input edge.
+        c.save();
+        c.globalCompositeOperation = 'screen';
+        for (let k = 0; k < 4; k++) ellipse(x - span * (.19 - k * .14), y - span * (.47 + Math.sin(k) * .076), span * (.2 - k * .031), span * .022, `hsla(${color} 92% 87% / ${.32 - k * .044 + recoil * .08})`);
+        c.restore();
+      }
+    };
+    for (const body of portrait.slice(1)) renderColony(body);
+    renderColony(portrait[0]);
+
+    // Etched gauge tracks the input-linked glass, independent of the biological settling.
+    c.save(); c.translate(cx, cy);
+    const radius = 179;
+    c.beginPath(); c.arc(0, 0, radius + 12, -.98 * Math.PI, .02 * Math.PI);
+    c.strokeStyle = '#9ec3b66f'; c.lineWidth = 1; c.stroke();
+    c.beginPath(); c.arc(0, 0, radius - 7, .04 * Math.PI, .98 * Math.PI);
+    c.strokeStyle = '#77988d53'; c.lineWidth = .85; c.stroke();
+    for (let i = 0; i <= 40; i++) {
+      const angle = Math.PI + i / 40 * Math.PI;
+      const outside = radius + 9;
+      trace([[Math.cos(angle) * (radius + (i % 5 ? 4 : -2)), Math.sin(angle) * (radius + (i % 5 ? 4 : -2))], [Math.cos(angle) * outside, Math.sin(angle) * outside]], i % 5 ? '#accdc280' : '#d3e4b9c0', i % 5 ? .8 : 1.65);
+    }
+    if (glass > 0) {
+      c.beginPath(); c.arc(0, 0, radius - 1, Math.PI, Math.PI + clamp(glass) * Math.PI);
+      c.strokeStyle = '#b2f3d9d9'; c.lineWidth = 2.7; c.stroke();
+    }
+    const angle = Math.PI + clamp(glass) * Math.PI;
+    const x = Math.cos(angle) * (radius - 1), y = Math.sin(angle) * (radius - 1);
+    ellipse(x, y, 4.8 + Math.abs(sweep) * 1.8, 4.8, '#efffd6');
+    c.restore();
+    if (Math.abs(sweep) > .005) {
+      c.save(); c.globalCompositeOperation = 'screen';
+      const hz = 208 + sweep * 145;
+      const glint = c.createLinearGradient(0, hz - 38, 0, hz + 37);
+      glint.addColorStop(0, 'transparent'); glint.addColorStop(.48, `hsla(${planktonHue} 88% 87% / ${Math.abs(sweep) * .22})`); glint.addColorStop(1, 'transparent');
+      c.fillStyle = glint; c.fillRect(0, hz - 41, W, 83); c.restore();
+    }
   }
 }
 if (!customElements.get(tag)) customElements.define(tag, MarrowPressureLens);
