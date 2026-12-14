@@ -6,7 +6,7 @@ for(const file of ['index.html','gallery.css','marrowtide-ui.js','LICENSE','llm.
 await mkdir('dist/assets');
 await copyFile('assets/research-dive.svg','dist/assets/research-dive.svg');
 await mkdir('dist/docs');
-await copyFile('docs/ARCHITECTURE.md','dist/docs/ARCHITECTURE.md');
+for(const guide of ['ARCHITECTURE.md','QUICKSTART.md'])await copyFile('docs/'+guide,'dist/docs/'+guide);
 await writeFile('dist/.nojekyll','');
 const sha=process.env.GITHUB_SHA??null;
 if(sha!==null && !/^[0-9a-f]{40}$/.test(sha))throw new Error('Invalid GITHUB_SHA');
