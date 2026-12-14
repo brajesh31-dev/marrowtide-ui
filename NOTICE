@@ -1,0 +1,6 @@
+Marrowtide UI
+Copyright (c) 2026 Brajesh Kumar
+
+The MT–03 research vessel illustration in assets/research-dive.svg, the Canvas artwork in Pressure Lens, and the instrument SVG markup in Lantern Shutter and Drift Trim are original to this project and distributed under the repository MIT license. The designs do not require external image, icon, font, or audio assets. The CSS names generic operating-system font families; no font files are distributed.
+
+GitHub Actions tooling is used only to build, check and publish the project; it is not bundled in the installable component packages.
