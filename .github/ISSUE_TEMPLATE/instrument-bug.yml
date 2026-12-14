@@ -1,0 +1,29 @@
+name: Instrument or gallery bug
+description: Report incorrect control behavior, visuals, or accessibility.
+title: "[Bug]: "
+body:
+  - type: dropdown
+    id: instrument
+    attributes:
+      label: Affected surface
+      options:
+        - Pressure Lens
+        - Lantern Shutter
+        - Drift Trim
+        - Gallery or packaging
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser, OS, and version or release
+      placeholder: Chromium on Android, v1.0.0, standalone route
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected result, and observed result
+      description: Include keyboard, touch, or pointer input and whether reduced motion was enabled.
+    validations:
+      required: true
