@@ -27,6 +27,7 @@
     "marrowtide-ui.js",
     "README.md",
     "LICENSE",
+    "NOTICE",
     "pressure-lens/pressure-lens.js",
     "lantern-shutter/lantern-shutter.js",
     "drift-trim/drift-trim.js"
