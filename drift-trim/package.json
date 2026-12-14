@@ -1,0 +1,29 @@
+{
+  "name": "@brajesh31-dev/marrowtide-ui-drift-trim",
+  "version": "1.0.0",
+  "description": "Sheared kelp fibers and a damped vane visualize port and starboard drift.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Brajesh Kumar",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/marrowtide-ui.git",
+    "directory": "drift-trim"
+  },
+  "homepage": "https://brajesh31-dev.github.io/marrowtide-ui/drift-trim/",
+  "exports": {
+    ".": "./drift-trim.js"
+  },
+  "sideEffects": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "drift-trim.js",
+    "LICENSE",
+    "README.md"
+  ]
+}
