@@ -2,7 +2,7 @@ import { copyFile, mkdir, rm, writeFile } from 'node:fs/promises';
 const dirs=['pressure-lens','lantern-shutter','drift-trim'];
 await rm('dist',{recursive:true,force:true});
 await mkdir('dist');
-for(const file of ['index.html','gallery.css','marrowtide-ui.js','LICENSE','llm.txt','llms.txt','ACCESSIBILITY.md','README.md','RELEASE.md','NOTICE','CONTRIBUTING.md','SECURITY.md','CHANGELOG.md'])await copyFile(file,'dist/'+file);
+for(const file of ['index.html','gallery.css','marrowtide-ui.js','LICENSE','llm.txt','llms.txt','ACCESSIBILITY.md','README.md','RELEASE.md','NOTICE','CONTRIBUTING.md','SECURITY.md','SUPPORT.md','CHANGELOG.md'])await copyFile(file,'dist/'+file);
 await mkdir('dist/assets');
 await copyFile('assets/research-dive.svg','dist/assets/research-dive.svg');
 await mkdir('dist/docs');
