@@ -7,7 +7,7 @@ Master,5,CODE_OF_CONDUCT.md,Not applicable,
 Master,6,CHANGELOG.md,Keep,CHANGELOG.md
 Master,7,SUPPORT.md,Add,SUPPORT.md
 Master,8,ROADMAP.md,Not applicable,
-Master,9,AUTHORS.md,Not applicable,
+Master,9,AUTHORS.md,Improve,README.md
 Master,10,CONTRIBUTORS.md,Not applicable,
 Master,11,MAINTAINERS.md,Not applicable,
 Master,12,GOVERNANCE.md,Not applicable,
@@ -69,15 +69,15 @@ Master,67,.github/labels.yml,Not applicable,
 Master,68,.github/copilot-instructions.md,Not applicable,
 Master,69,.github/DISCUSSION_TEMPLATE/ideas.yml,Not applicable,
 Master,70,.github/DISCUSSION_TEMPLATE/q-and-a.yml,Not applicable,
-Master,71,docs/README.md,Not applicable,
-Master,72,docs/OVERVIEW.md,Not applicable,
-Master,73,docs/FEATURES.md,Not applicable,
+Master,71,docs/README.md,Improve,README.md
+Master,72,docs/OVERVIEW.md,Improve,README.md
+Master,73,docs/FEATURES.md,Improve,README.md
 Master,74,docs/GETTING_STARTED.md,Keep,docs/QUICKSTART.md
 Master,75,docs/INSTALLATION.md,Keep,docs/QUICKSTART.md
 Master,76,docs/QUICK_START.md,Keep,docs/QUICKSTART.md
 Master,77,docs/USAGE.md,Keep,docs/QUICKSTART.md
 Master,78,docs/CONFIGURATION.md,Not applicable,
-Master,79,docs/REQUIREMENTS.md,Not applicable,
+Master,79,docs/REQUIREMENTS.md,Improve,README.md
 Master,80,docs/FAQ.md,Add,SUPPORT.md
 Master,81,docs/TROUBLESHOOTING.md,Add,SUPPORT.md
 Master,82,docs/GLOSSARY.md,Not applicable,
@@ -104,18 +104,18 @@ Master,102,docs/adr/template.md,Not applicable,
 Master,103,docs/development/DEVELOPMENT.md,Keep,CONTRIBUTING.md
 Master,104,docs/development/LOCAL_SETUP.md,Keep,CONTRIBUTING.md
 Master,105,docs/development/CODING_STANDARDS.md,Not applicable,
-Master,106,docs/development/STYLE_GUIDE.md,Not applicable,
+Master,106,docs/development/STYLE_GUIDE.md,Keep,CONTRIBUTING.md
 Master,107,docs/development/BRANCHING_STRATEGY.md,Not applicable,
 Master,108,docs/development/COMMIT_CONVENTIONS.md,Keep,CONTRIBUTING.md
-Master,109,docs/development/BUILD_PROCESS.md,Not applicable,
+Master,109,docs/development/BUILD_PROCESS.md,Improve,tools/build.mjs
 Master,110,docs/development/DEBUGGING.md,Not applicable,
 Master,111,docs/development/ENVIRONMENT_VARIABLES.md,Not applicable,
-Master,112,docs/development/DEPENDENCY_MANAGEMENT.md,Not applicable,
+Master,112,docs/development/DEPENDENCY_MANAGEMENT.md,Keep,package.json
 Master,113,docs/development/CODE_REVIEW.md,Keep,CONTRIBUTING.md
 Master,114,docs/development/WORKFLOWS.md,Not applicable,
 Master,115,docs/development/AUTOMATION.md,Not applicable,
 Master,116,docs/development/MAINTENANCE.md,Not applicable,
-Master,117,docs/development/EXTENDING_THE_PROJECT.md,Not applicable,
+Master,117,docs/development/EXTENDING_THE_PROJECT.md,Keep,CONTRIBUTING.md
 Master,118,docs/api/README.md,Keep,docs/QUICKSTART.md
 Master,119,docs/api/API_REFERENCE.md,Keep,docs/QUICKSTART.md
 Master,120,docs/api/ENDPOINTS.md,Not applicable,
@@ -135,7 +135,7 @@ Master,133,docs/design/DESIGN_TOKENS.md,Not applicable,
 Master,134,docs/design/COLOR_PALETTE.md,Not applicable,
 Master,135,docs/design/TYPOGRAPHY.md,Not applicable,
 Master,136,docs/design/SPACING.md,Not applicable,
-Master,137,docs/design/ANIMATIONS.md,Not applicable,
+Master,137,docs/design/ANIMATIONS.md,Keep,docs/ARCHITECTURE.md
 Master,138,docs/design/THEMING.md,Not applicable,
 Master,139,docs/design/RESPONSIVE_DESIGN.md,Not applicable,
 Master,140,docs/design/ACCESSIBILITY.md,Keep,ACCESSIBILITY.md
@@ -154,7 +154,7 @@ Master,152,docs/security/SECURITY_HARDENING.md,Not applicable,
 Master,153,docs/security/SECRET_MANAGEMENT.md,Not applicable,
 Master,154,docs/security/DATA_PROTECTION.md,Not applicable,
 Master,155,docs/security/INCIDENT_RESPONSE.md,Not applicable,
-Master,156,docs/security/SECURITY_TESTING.md,Not applicable,
+Master,156,docs/security/SECURITY_TESTING.md,Keep,.github/workflows/content-security.yml
 Master,157,docs/security/DEPENDENCY_SECURITY.md,Not applicable,
 Master,158,docs/security/SUPPLY_CHAIN_SECURITY.md,Not applicable,
 Master,159,docs/security/PERMISSIONS.md,Not applicable,
@@ -175,13 +175,13 @@ Master,173,tests/e2e/,Keep,tools/browser-test.mjs
 Master,174,tests/component/,Keep,tools/browser-test.mjs
 Master,175,tests/api/,Not applicable,
 Master,176,tests/security/,Not applicable,
-Master,177,tests/performance/,Not applicable,
-Master,178,tests/accessibility/,Keep,ACCESSIBILITY.md
+Master,177,tests/performance/,Keep,tools/browser-test.mjs
+Master,178,tests/accessibility/,Keep,tools/browser-test.mjs
 Master,179,tests/visual/,Not applicable,
 Master,180,tests/regression/,Keep,tools/browser-test.mjs
 Master,181,tests/smoke/,Keep,tools/browser-test.mjs
 Master,182,tests/sanity/,Not applicable,
-Master,183,tests/compatibility/,Not applicable,
+Master,183,tests/compatibility/,Keep,tools/browser-test.mjs
 Master,184,tests/responsive/,Keep,tools/browser-test.mjs
 Master,185,tests/load/,Not applicable,
 Master,186,tests/stress/,Not applicable,
@@ -214,8 +214,8 @@ Master,212,.lighthouserc.json,Not applicable,
 Master,213,tests/load/k6.config.js,Not applicable,
 Master,214,tests/load/artillery.yml,Not applicable,
 Master,215,sonar-project.properties,Not applicable,
-Master,216,docs/testing/TESTING.md,Not applicable,
-Master,217,docs/testing/TEST_STRATEGY.md,Not applicable,
+Master,216,docs/testing/TESTING.md,Keep,CONTRIBUTING.md
+Master,217,docs/testing/TEST_STRATEGY.md,Keep,CONTRIBUTING.md
 Master,218,docs/testing/TEST_PLAN.md,Keep,CONTRIBUTING.md
 Master,219,docs/testing/TEST_CASES.md,Not applicable,
 Master,220,docs/testing/TEST_COVERAGE.md,Not applicable,
@@ -238,7 +238,7 @@ Master,236,integration-tests.yml,Not applicable,
 Master,237,e2e-tests.yml,Not applicable,
 Master,238,browser-tests.yml,Keep,tools/browser-test.mjs
 Master,239,coverage.yml,Not applicable,
-Master,240,accessibility.yml,Keep,ACCESSIBILITY.md
+Master,240,accessibility.yml,Keep,tools/browser-test.mjs
 Master,241,visual-regression.yml,Not applicable,
 Master,242,performance.yml,Not applicable,
 Master,243,lighthouse.yml,Not applicable,
@@ -250,7 +250,7 @@ Master,248,secret-scanning.yml,Keep,.github/workflows/content-security.yml
 Master,249,vulnerability-scan.yml,Not applicable,
 Master,250,license-check.yml,Not applicable,
 Master,251,sbom.yml,Not applicable,
-Master,252,release.yml,Not applicable,
+Master,252,release.yml,Keep,.github/workflows/release.yml
 Master,253,release-drafter.yml,Not applicable,
 Master,254,publish-npm.yml,Not applicable,
 Master,255,publish-pypi.yml,Not applicable,
@@ -275,7 +275,7 @@ Master,273,package-validation.yml,Not applicable,
 Master,274,cross-platform.yml,Not applicable,
 Master,275,provenance.yml,Not applicable,
 Master,276,rollback.yml,Not applicable,
-Master,277,scheduled-audit.yml,Not applicable,
+Master,277,scheduled-audit.yml,Keep,.github/workflows/content-security.yml
 Master,278,post-deployment-tests.yml,Not applicable,
 Master,279,package.json,Keep,package.json
 Master,280,package-lock.json,Not applicable,
@@ -307,19 +307,19 @@ Master,305,pom.xml,Not applicable,
 Master,306,build.gradle,Not applicable,
 Master,307,jsr.json,Not applicable,
 Master,308,deno.json,Not applicable,
-Master,309,RELEASING.md,Not applicable,
+Master,309,RELEASING.md,Keep,RELEASE.md
 Master,310,MIGRATION.md,Not applicable,
 Master,311,UPGRADING.md,Not applicable,
 Master,312,DEPRECATION.md,Not applicable,
-Master,313,docs/releases/RELEASE_PROCESS.md,Not applicable,
+Master,313,docs/releases/RELEASE_PROCESS.md,Keep,RELEASE.md
 Master,314,docs/releases/RELEASE_CHECKLIST.md,Keep,RELEASE.md
-Master,315,docs/releases/VERSIONING.md,Not applicable,
+Master,315,docs/releases/VERSIONING.md,Keep,RELEASE.md
 Master,316,docs/releases/DISTRIBUTION.md,Keep,RELEASE.md
-Master,317,docs/releases/PUBLISHING_NPM.md,Not applicable,
+Master,317,docs/releases/PUBLISHING_NPM.md,Keep,RELEASE.md
 Master,318,docs/releases/PUBLISHING_PYPI.md,Not applicable,
 Master,319,docs/releases/PUBLISHING_JSR.md,Not applicable,
 Master,320,docs/releases/PUBLISHING_DOCKER.md,Not applicable,
-Master,321,docs/releases/GITHUB_RELEASES.md,Not applicable,
+Master,321,docs/releases/GITHUB_RELEASES.md,Keep,RELEASE.md
 Master,322,docs/releases/ROLLBACK.md,Not applicable,
 Master,323,docs/releases/BACKWARD_COMPATIBILITY.md,Keep,docs/QUICKSTART.md
 Master,324,.changeset/config.json,Not applicable,
@@ -345,7 +345,7 @@ Master,343,nginx.conf,Not applicable,
 Master,344,Caddyfile,Not applicable,
 Master,345,Procfile,Not applicable,
 Master,346,public/CNAME,Not applicable,
-Master,347,public/.nojekyll,Not applicable,
+Master,347,public/.nojekyll,Improve,tools/build.mjs
 Master,348,.devcontainer/devcontainer.json,Not applicable,
 Master,349,.devcontainer/Dockerfile,Not applicable,
 Master,350,infra/terraform/main.tf,Not applicable,
@@ -411,7 +411,7 @@ Master,409,scripts/generate-changelog.mjs,Not applicable,
 Master,410,scripts/generate-sitemap.mjs,Not applicable,
 Master,411,scripts/generate-sbom.mjs,Not applicable,
 Master,412,scripts/check-links.mjs,Not applicable,
-Master,413,scripts/check-dependencies.mjs,Not applicable,
+Master,413,scripts/check-dependencies.mjs,Keep,.github/workflows/content-security.yml
 Master,414,scripts/check-licenses.mjs,Not applicable,
 Master,415,scripts/check-accessibility.mjs,Keep,ACCESSIBILITY.md
 Master,416,scripts/check-performance.mjs,Not applicable,
@@ -528,7 +528,7 @@ Expanded,1,docs/DESIGN_SYSTEM.md,Not applicable,
 Expanded,2,docs/INTERACTION_SPEC.md,Keep,docs/ARCHITECTURE.md
 Expanded,3,docs/ASSET_PIPELINE.md,Not applicable,
 Expanded,4,docs/BROWSER_SUPPORT.md,Keep,docs/QUICKSTART.md
-Expanded,5,docs/PERFORMANCE.md,Not applicable,
+Expanded,5,docs/PERFORMANCE.md,Keep,docs/ARCHITECTURE.md
 Expanded,6,docs/BUNDLE_BUDGET.md,Not applicable,
 Expanded,7,docs/ERROR_REFERENCE.md,Add,SUPPORT.md
 Expanded,8,docs/CONFIG_REFERENCE.md,Not applicable,
@@ -547,7 +547,7 @@ Expanded,20,*.d.ts,Not applicable,
 Expanded,21,"registry.json, r/*.json",Not applicable,
 Expanded,22,components/<name>/README.md,Keep,pressure-lens/README.md
 Expanded,23,man/ or shell completions,Not applicable,
-Expanded,24,"SHA256SUMS, sbom.spdx.json",Not applicable,
+Expanded,24,"SHA256SUMS, sbom.spdx.json",Keep,.github/workflows/release.yml
 Expanded,25,"public/robots.txt, public/sitemap.xml",Not applicable,
 Expanded,26,"public/site.webmanifest, public icons",Not applicable,
 Expanded,27,.github/ISSUE_TEMPLATE/accessibility.yml,Keep,ACCESSIBILITY.md
@@ -556,7 +556,7 @@ Expanded,29,.github/ISSUE_TEMPLATE/documentation.yml,Not applicable,
 Expanded,30,.github/ISSUE_TEMPLATE/integration.yml,Not applicable,
 Expanded,31,.github/release.yml,Not applicable,
 Expanded,32,.github/labels.yml,Not applicable,
-Expanded,33,.github/workflows/accessibility.yml,Keep,ACCESSIBILITY.md
+Expanded,33,.github/workflows/accessibility.yml,Keep,tools/browser-test.mjs
 Expanded,34,.github/workflows/browser-matrix.yml,Not applicable,
 Expanded,35,.github/workflows/visual-regression.yml,Not applicable,
 Expanded,36,.github/workflows/package-smoke.yml,Keep,tools/verify-packages.mjs
@@ -583,12 +583,12 @@ Expanded,56,config/defaults.example.toml,Not applicable,
 Expanded,57,.dockerignore,Not applicable,
 Expanded,58,docs/ENVIRONMENT_MATRIX.md,Not applicable,
 Expanded,59,docs/DISTRIBUTION.md,Keep,RELEASE.md
-Expanded,60,docs/VERSIONING.md,Not applicable,
+Expanded,60,docs/VERSIONING.md,Keep,RELEASE.md
 Expanded,61,docs/RELEASE_CHECKLIST.md,Keep,RELEASE.md
 Expanded,62,docs/ROLLBACK.md,Not applicable,
 Expanded,63,docs/DEPRECATIONS.md,Not applicable,
 Expanded,64,docs/VERIFICATION.md,Not applicable,
-Expanded,65,scripts/check-release-assets.py,Not applicable,
+Expanded,65,scripts/check-release-assets.py,Keep,.github/workflows/release.yml
 Expanded,66,scripts/check-links.mjs,Not applicable,
 Expanded,67,scripts/check-package-exports.mjs,Keep,tools/verify-packages.mjs
 Expanded,68,scripts/check-doc-examples.py,Not applicable,
@@ -611,7 +611,7 @@ Expanded,84,.gitleaks.toml or equivalent scanner config,Not applicable,
 Expanded,85,docs/KEYBOARD_SHORTCUTS.md,Keep,ACCESSIBILITY.md
 Expanded,86,docs/EMPTY_ERROR_LOADING_STATES.md,Not applicable,
 Expanded,87,docs/CONTENT_GUIDELINES.md,Not applicable,
-Expanded,88,docs/ASSET_ALT_TEXT.md,Not applicable,
+Expanded,88,docs/ASSET_ALT_TEXT.md,Keep,assets/research-dive.svg
 Expanded,89,docs/REDUCED_MOTION.md,Keep,ACCESSIBILITY.md
 Expanded,90,docs/INTERACTION_GALLERY.md,Keep,index.html
 Expanded,91,playwright.config.ts or equivalent,Keep,tools/browser-test.mjs
@@ -627,6 +627,6 @@ Expanded,100,docs/EXPORT_FORMATS.md,Not applicable,
 Expanded,101,docs/REPLICATION_PACKAGE.md,Not applicable,
 Expanded,102,data/README.md,Not applicable,
 Expanded,103,models/README.md,Not applicable,
-Expanded,104,docs/RESOURCE_REQUIREMENTS.md,Not applicable,
+Expanded,104,docs/RESOURCE_REQUIREMENTS.md,Keep,package.json
 Expanded,105,docs/DESIGN_PROVENANCE.md,Keep,NOTICE
 Expanded,106,docs/PUBLICATION_STATUS.md,Keep,RELEASE.md
