@@ -2,6 +2,8 @@
 
 ![Side view of the MT–03 research vessel against bathyal contour lines](assets/research-dive.svg)
 
+[![Verify and deploy Pages](https://github.com/brajesh31-dev/marrowtide-ui/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/brajesh31-dev/marrowtide-ui/actions/workflows/pages.yml) · [MIT license](LICENSE)
+
 Operate a bioluminescent research vessel through three dependency-free Web Components. Canvas optics and SVG artwork are original and produced locally without downloaded images, fonts, audio, or third-party scripts.
 
 [Live gallery](https://brajesh31-dev.github.io/marrowtide-ui/) · [Accessibility](ACCESSIBILITY.md) · [Architecture](docs/ARCHITECTURE.md) · [Release checklist](RELEASE.md)
@@ -14,6 +16,8 @@ Operate a bioluminescent research vessel through three dependency-free Web Compo
 - [Local development](#local-development)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Accessibility](ACCESSIBILITY.md)
+- [Support and troubleshooting](SUPPORT.md)
+- [Security reporting](SECURITY.md)
 - [Contributing](CONTRIBUTING.md)
 - [Release checklist](RELEASE.md)
 - [Artwork notice](NOTICE)
